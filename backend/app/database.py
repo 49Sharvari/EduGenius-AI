@@ -105,6 +105,67 @@ def initialize_database():
                 FOREIGN KEY (student_id) REFERENCES students(id),
                 FOREIGN KEY (badge_id) REFERENCES badges(id)
             );
+
+
+            CREATE TABLE IF NOT EXISTS game_questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                question_text TEXT NOT NULL,
+                options TEXT NOT NULL,
+                correct_answer TEXT NOT NULL,
+                explanation TEXT NOT NULL,
+                difficulty TEXT NOT NULL
+                    CHECK(difficulty IN ('easy', 'medium', 'hard')),
+                points INTEGER NOT NULL DEFAULT 10,
+                is_active INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE TABLE IF NOT EXISTS game_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL,
+                difficulty TEXT NOT NULL,
+                total_questions INTEGER NOT NULL,
+                correct_answers INTEGER DEFAULT 0,
+                score INTEGER DEFAULT 0,
+                xp_earned INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'active',
+                started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                completed_at TEXT,
+                FOREIGN KEY (student_id) REFERENCES students(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS game_answers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                question_id INTEGER NOT NULL,
+                selected_answer TEXT NOT NULL,
+                is_correct INTEGER NOT NULL DEFAULT 0,
+                points_earned INTEGER DEFAULT 0,
+                answered_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(session_id, question_id),
+                FOREIGN KEY (session_id) REFERENCES game_sessions(id),
+                FOREIGN KEY (question_id) REFERENCES game_questions(id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_game_sessions_student
+            ON game_sessions(student_id);
+
+            CREATE INDEX IF NOT EXISTS idx_game_answers_session
+            ON game_answers(session_id);
+
+            
+            CREATE TABLE IF NOT EXISTS game_session_questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                question_id INTEGER NOT NULL,
+                UNIQUE(session_id, question_id),
+                FOREIGN KEY (session_id)
+                    REFERENCES game_sessions(id),
+                FOREIGN KEY (question_id)
+                    REFERENCES game_questions(id)
+            );
+
+
+
         """)
 
         connection.commit()

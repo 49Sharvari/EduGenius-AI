@@ -11,7 +11,8 @@ from .routers import (
     subjects,
     quizzes,
     recommendations,
-    gamification
+    gamification,
+    physics_quest
 )
 
 
@@ -41,6 +42,7 @@ app.include_router(subjects.router)
 app.include_router(quizzes.router)
 app.include_router(recommendations.router)
 app.include_router(gamification.router)
+app.include_router(physics_quest.router)
 
 @app.get("/")
 def home():

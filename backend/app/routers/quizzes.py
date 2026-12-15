@@ -1,6 +1,7 @@
 
 import json
 import random
+import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -11,7 +12,7 @@ from ..services.gamification import (
     update_streak,
     check_and_award_badges
 )
-from .auth import get_current_student
+from .auth import get_current_student, get_current_admin
 
 
 router = APIRouter(
@@ -20,11 +21,28 @@ router = APIRouter(
 )
 
 
+# ==========================================
+# REQUEST MODELS
+# ==========================================
+
 class AnswerSubmission(BaseModel):
     question_id: int
     selected_answer: str
     time_taken: int = Field(default=0, ge=0)
 
+
+class AdminQuestionCreate(BaseModel):
+    question_text: str = Field(min_length=5, max_length=1000)
+    options: list[str] = Field(min_length=4, max_length=4)
+    correct_answer: str = Field(min_length=1)
+    explanation: str = Field(default="", max_length=2000)
+    difficulty: str = Field(default="medium")
+    topic_id: int = Field(gt=0)
+
+
+# ==========================================
+# STUDENT QUIZ APIs
+# ==========================================
 
 @router.get("/start/{topic_id}")
 def start_quiz(
@@ -116,7 +134,6 @@ def submit_answer(
             == question["correct_answer"].strip().casefold()
         )
 
-        # Save the quiz attempt
         connection.execute(
             """
             INSERT INTO quiz_attempts
@@ -138,7 +155,6 @@ def submit_answer(
             )
         )
 
-        # Retrieve existing topic mastery
         mastery = connection.execute(
             """
             SELECT *
@@ -153,7 +169,6 @@ def submit_answer(
             if mastery else 0.10
         )
 
-        # Calculate updated mastery using BKT
         new_mastery = update_mastery(
             old_mastery,
             is_correct
@@ -176,7 +191,6 @@ def submit_answer(
                     question["topic_id"]
                 )
             )
-
         else:
             connection.execute(
                 """
@@ -198,10 +212,8 @@ def submit_answer(
                 )
             )
 
-        # Calculate XP
         xp_earned = 10 if is_correct else 2
 
-        # Update student XP and level
         connection.execute(
             """
             UPDATE students
@@ -216,14 +228,11 @@ def submit_answer(
             )
         )
 
-        # Update streak BEFORE inserting today's activity.
-        # This allows the service to inspect the previous activity.
         current_streak = update_streak(
             connection,
             student["id"]
         )
 
-        # Save activity history
         connection.execute(
             """
             INSERT INTO activities
@@ -242,13 +251,11 @@ def submit_answer(
             )
         )
 
-        # Check and award newly unlocked badges
         new_badges = check_and_award_badges(
             connection,
             student["id"]
         )
 
-        # Commit all changes together
         connection.commit()
 
         return {
@@ -299,6 +306,269 @@ def quiz_history(
                 dict(attempt)
                 for attempt in attempts
             ]
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN QUESTION VALIDATION
+# ==========================================
+
+def validate_question(data, connection):
+    if data.difficulty not in ("easy", "medium", "hard"):
+        raise HTTPException(
+            status_code=400,
+            detail="Difficulty must be easy, medium, or hard."
+        )
+
+    options = [option.strip() for option in data.options]
+
+    if any(not option for option in options):
+        raise HTTPException(
+            status_code=400,
+            detail="All four options must contain text."
+        )
+
+    if len({option.casefold() for option in options}) != 4:
+        raise HTTPException(
+            status_code=400,
+            detail="All four options must be different."
+        )
+
+    correct_answer = data.correct_answer.strip()
+
+    matching_option = next(
+        (
+            option for option in options
+            if option.casefold() == correct_answer.casefold()
+        ),
+        None
+    )
+
+    if matching_option is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Correct answer must match one of the four options."
+        )
+
+    topic = connection.execute(
+        "SELECT id FROM topics WHERE id = ?",
+        (data.topic_id,)
+    ).fetchone()
+
+    if topic is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Topic not found."
+        )
+
+    return options, matching_option
+
+
+# ==========================================
+# ADMIN: GET ALL QUESTIONS
+# ==========================================
+
+@router.get("/admin/questions")
+def get_admin_questions(
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                q.id,
+                q.question_text,
+                q.options,
+                q.correct_answer,
+                q.explanation,
+                q.difficulty,
+                q.topic_id,
+                t.name AS topic_name,
+                s.name AS subject_name
+            FROM questions q
+            JOIN topics t ON t.id = q.topic_id
+            JOIN subjects s ON s.id = t.subject_id
+            ORDER BY q.id DESC
+            """
+        ).fetchall()
+
+        questions = []
+
+        for row in rows:
+            question = dict(row)
+            question["options"] = json.loads(question["options"])
+            questions.append(question)
+
+        return {
+            "total": len(questions),
+            "questions": questions
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: CREATE QUESTION
+# ==========================================
+
+@router.post("/admin/questions", status_code=201)
+def create_admin_question(
+    data: AdminQuestionCreate,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        options, correct_answer = validate_question(
+            data,
+            connection
+        )
+
+        cursor = connection.execute(
+            """
+            INSERT INTO questions
+            (
+                question_text,
+                options,
+                correct_answer,
+                explanation,
+                difficulty,
+                topic_id
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                data.question_text.strip(),
+                json.dumps(options),
+                correct_answer,
+                data.explanation.strip(),
+                data.difficulty,
+                data.topic_id
+            )
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Question created successfully.",
+            "question_id": cursor.lastrowid
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: UPDATE QUESTION
+# ==========================================
+
+@router.put("/admin/questions/{question_id}")
+def update_admin_question(
+    question_id: int,
+    data: AdminQuestionCreate,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        existing = connection.execute(
+            "SELECT id FROM questions WHERE id = ?",
+            (question_id,)
+        ).fetchone()
+
+        if existing is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Question not found."
+            )
+
+        options, correct_answer = validate_question(
+            data,
+            connection
+        )
+
+        connection.execute(
+            """
+            UPDATE questions
+            SET question_text = ?,
+                options = ?,
+                correct_answer = ?,
+                explanation = ?,
+                difficulty = ?,
+                topic_id = ?
+            WHERE id = ?
+            """,
+            (
+                data.question_text.strip(),
+                json.dumps(options),
+                correct_answer,
+                data.explanation.strip(),
+                data.difficulty,
+                data.topic_id,
+                question_id
+            )
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Question updated successfully."
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: DELETE QUESTION
+# ==========================================
+
+@router.delete("/admin/questions/{question_id}")
+def delete_admin_question(
+    question_id: int,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        existing = connection.execute(
+            "SELECT id FROM questions WHERE id = ?",
+            (question_id,)
+        ).fetchone()
+
+        if existing is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Question not found."
+            )
+
+        try:
+            connection.execute(
+                "DELETE FROM questions WHERE id = ?",
+                (question_id,)
+            )
+
+            connection.commit()
+
+        except sqlite3.IntegrityError:
+            connection.rollback()
+
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "This question has existing quiz attempts "
+                    "and cannot be deleted."
+                )
+            )
+
+        return {
+            "message": "Question deleted successfully."
         }
 
     finally:

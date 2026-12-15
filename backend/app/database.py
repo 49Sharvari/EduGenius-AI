@@ -168,6 +168,21 @@ def initialize_database():
 
         """)
 
+            # Add role column if it does not already exist.
+        # Existing accounts automatically become students.
+        columns = connection.execute(
+            "PRAGMA table_info(students)"
+        ).fetchall()
+
+        column_names = [column["name"] for column in columns]
+
+        if "role" not in column_names:
+            connection.execute("""
+                ALTER TABLE students
+                ADD COLUMN role TEXT NOT NULL DEFAULT 'student'
+                CHECK(role IN ('student', 'admin'))
+            """)
+
         connection.commit()
         print("EduGenius database initialized successfully!")
 

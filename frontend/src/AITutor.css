@@ -1,0 +1,697 @@
+
+/* =========================================
+   EDUGENIUS AI TUTOR - COMPLETE STYLING
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+.ai-tutor-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px;
+  background: #0b0a12;
+  color: #f5f1ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.ai-tutor-container {
+  width: 100%;
+  max-width: 1350px;
+  min-height: 88vh;
+  background: #11101b;
+  border: 1px solid #292438;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.ai-tutor-header {
+  min-height: 100px;
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #292438;
+  background: #12111d;
+}
+
+.ai-tutor-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.ai-tutor-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #302044;
+  color: #c99aff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 29px;
+}
+
+.ai-tutor-title h1 {
+  margin: 0;
+  font-size: 23px;
+  color: #ffffff;
+}
+
+.ai-tutor-title p {
+  margin: 6px 0 0;
+  color: #a39bb5;
+  font-size: 14px;
+}
+
+.ai-tutor-back-button {
+  padding: 10px 15px;
+  background: #211a32;
+  border: 1px solid #46365f;
+  border-radius: 9px;
+  color: #d7c5ff;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ai-tutor-back-button:hover {
+  background: #39265a;
+}
+
+.ai-tutor-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.gemini-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9de8b5;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status-dot {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: #40d98a;
+  box-shadow: 0 0 10px #40d98a;
+}
+
+.clear-chat-button {
+  padding: 11px 16px;
+  background: #211d2d;
+  border: 1px solid #393247;
+  color: #ded6ee;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.clear-chat-button:hover {
+  background: #342943;
+}
+
+.clear-chat-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   CHAT AREA
+========================================= */
+
+.ai-tutor-chat {
+  flex: 1;
+  min-height: 400px;
+  padding: 30px;
+  overflow-y: auto;
+  background: #11101b;
+}
+
+.chat-messages {
+  max-width: 950px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+
+.user-message {
+  justify-content: flex-end;
+}
+
+.assistant-message {
+  justify-content: flex-start;
+}
+
+.message-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 13px;
+  background: #302044;
+  color: #d5adff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.user-message .message-avatar {
+  background: #5e3cb1;
+  color: white;
+}
+
+.message-content {
+  max-width: 82%;
+  min-width: 0;
+  padding: 16px 19px;
+  border: 1px solid #342d43;
+  border-radius: 14px;
+  background: #1b1927;
+  color: #eee9f7;
+}
+
+.user-message .message-content {
+  background: #382456;
+  border-color: #62428c;
+}
+
+.message-sender {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #c8a4ff;
+}
+
+.user-message .message-sender {
+  color: #e1caff;
+}
+
+.message-text {
+  color: #eeeaf5;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MARKDOWN HEADINGS
+========================================= */
+
+.message-text h1,
+.message-text h2,
+.message-text h3,
+.message-text h4 {
+  color: #d2aaff;
+  line-height: 1.45;
+  margin: 24px 0 12px;
+}
+
+.message-text h1 {
+  font-size: 25px;
+}
+
+.message-text h2 {
+  font-size: 21px;
+}
+
+.message-text h3 {
+  font-size: 18px;
+}
+
+.message-text h4 {
+  font-size: 16px;
+}
+
+.message-text p {
+  margin: 11px 0;
+}
+
+.message-text strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.message-text em {
+  color: #d8c4f6;
+}
+
+.message-text ul,
+.message-text ol {
+  padding-left: 27px;
+  margin: 14px 0;
+}
+
+.message-text li {
+  margin: 8px 0;
+  padding-left: 4px;
+}
+
+.message-text li::marker {
+  color: #b68aff;
+}
+
+/* =========================================
+   MARKDOWN BLOCKQUOTES / EXAMPLES
+========================================= */
+
+.message-text blockquote {
+  margin: 17px 0;
+  padding: 12px 17px;
+  background: #252036;
+  border-left: 4px solid #a779ef;
+  border-radius: 7px;
+  color: #e7dcf7;
+}
+
+.message-text blockquote p {
+  margin: 5px 0;
+}
+
+/* =========================================
+   DIVIDERS
+========================================= */
+
+.message-text hr {
+  border: none;
+  border-top: 1px solid #494054;
+  margin: 22px 0;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.message-text table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+}
+
+.message-text th,
+.message-text td {
+  border: 1px solid #514263;
+  padding: 11px 13px;
+  text-align: left;
+}
+
+.message-text th {
+  background: #302044;
+  color: #d7baff;
+}
+
+.message-text td {
+  background: #1c1928;
+}
+
+/* =========================================
+   CODE BLOCKS
+========================================= */
+
+.message-text pre {
+  background: #0c0b13;
+  border: 1px solid #393247;
+  border-radius: 9px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 15px 0;
+}
+
+.message-text pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.message-text code {
+  background: #30263e;
+  color: #e0bdff;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 0.92em;
+}
+
+/* =========================================
+   MATHEMATICAL EQUATIONS
+========================================= */
+
+.message-text .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 0;
+}
+
+.message-text .katex {
+  color: #f0dfff;
+}
+
+/* =========================================
+   WELCOME SCREEN
+========================================= */
+
+.ai-tutor-welcome {
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+}
+
+.welcome-icon {
+  width: 75px;
+  height: 75px;
+  background: #302044;
+  color: #d0a4ff;
+  border: 1px solid #554078;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  margin-bottom: 22px;
+}
+
+.ai-tutor-welcome h2 {
+  font-size: 29px;
+  margin: 0 0 13px;
+  color: #ffffff;
+}
+
+.ai-tutor-welcome > p {
+  color: #a9a0b8;
+  font-size: 15px;
+  max-width: 580px;
+  line-height: 1.7;
+  margin: 0 0 30px;
+}
+
+/* =========================================
+   SUGGESTION CARDS
+========================================= */
+
+.suggestion-grid {
+  width: 100%;
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.suggestion-card {
+  min-height: 72px;
+  padding: 15px;
+  background: #1b1927;
+  border: 1px solid #393247;
+  border-radius: 12px;
+  color: #eee8f7;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.suggestion-card span {
+  color: #c59aff;
+  margin-right: 11px;
+}
+
+.suggestion-card:hover {
+  background: #29213a;
+  border-color: #9063cb;
+  transform: translateY(-2px);
+}
+
+.suggestion-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   INPUT AREA
+========================================= */
+
+.ai-tutor-input-area {
+  padding: 22px 30px 17px;
+  border-top: 1px solid #292438;
+  background: #12111d;
+}
+
+.ai-tutor-input-box {
+  max-width: 950px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px;
+  background: #201d2d;
+  border: 1px solid #514263;
+  border-radius: 14px;
+}
+
+.ai-tutor-input-box textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 48px;
+  max-height: 180px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.ai-tutor-input-box textarea::placeholder {
+  color: #958ba8;
+}
+
+.send-message-button {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border: none;
+  border-radius: 11px;
+  background: #8050df;
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.send-message-button:hover {
+  background: #9969f1;
+}
+
+.send-message-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ai-tutor-disclaimer {
+  max-width: 950px;
+  margin: 12px auto 0;
+  text-align: center;
+  color: #8e849f;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   LOADING ANIMATION
+========================================= */
+
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.typing-indicator span {
+  width: 8px;
+  height: 8px;
+  background: #bd91f4;
+  border-radius: 50%;
+  animation: typing 1.2s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.ai-tutor-error {
+  max-width: 950px;
+  margin: 15px auto;
+  padding: 13px 16px;
+  background: #3b1e29;
+  border: 1px solid #814052;
+  border-radius: 9px;
+  color: #ffb7c5;
+  font-size: 14px;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.ai-tutor-chat::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ai-tutor-chat::-webkit-scrollbar-track {
+  background: #11101b;
+}
+
+.ai-tutor-chat::-webkit-scrollbar-thumb {
+  background: #514263;
+  border-radius: 10px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 850px) {
+  .ai-tutor-page {
+    padding: 10px;
+  }
+
+  .ai-tutor-header {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .ai-tutor-title {
+    flex: 1;
+  }
+
+  .ai-tutor-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ai-tutor-chat {
+    padding: 20px 14px;
+  }
+
+  .message-content {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 600px) {
+  .ai-tutor-container {
+    min-height: 95vh;
+    border-radius: 12px;
+  }
+
+  .ai-tutor-header {
+    gap: 12px;
+  }
+
+  .ai-tutor-title h1 {
+    font-size: 18px;
+  }
+
+  .ai-tutor-title p {
+    font-size: 12px;
+  }
+
+  .ai-tutor-logo {
+    width: 43px;
+    height: 43px;
+    font-size: 23px;
+  }
+
+  .ai-tutor-welcome h2 {
+    font-size: 22px;
+  }
+
+  .suggestion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-message {
+    gap: 8px;
+  }
+
+  .message-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 11px;
+  }
+
+  .message-content {
+    max-width: calc(100% - 42px);
+    padding: 12px;
+  }
+
+  .message-text {
+    font-size: 14px;
+  }
+
+  .ai-tutor-input-area {
+    padding: 15px 12px;
+  }
+
+  .ai-tutor-back-button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

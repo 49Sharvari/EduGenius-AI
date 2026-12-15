@@ -1,16 +1,26 @@
 
+
+
+
 import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
 
+
 password_hash = PasswordHash.recommended()
 
-SECRET_KEY = os.getenv(
-    "JWT_SECRET_KEY",
-    "dev-only-change-this-secret-before-deployment"
-)
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
+if not SECRET_KEY:
+    raise RuntimeError(
+        "JWT_SECRET_KEY is missing. Configure it in your backend .env file."
+    )
 
 ALGORITHM = "HS256"
 TOKEN_EXPIRE_MINUTES = 60
@@ -24,13 +34,14 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
 
-def create_access_token(student_id: int) -> str:
-    from datetime import datetime, timedelta, timezone
-
-    expires = datetime.now(timezone.utc) + timedelta(minutes=60)
+def create_access_token(user_id: int, role: str = "student") -> str:
+    expires = datetime.now(timezone.utc) + timedelta(
+        minutes=TOKEN_EXPIRE_MINUTES
+    )
 
     payload = {
-        "sub": str(student_id),
+        "sub": str(user_id),
+        "role": role,
         "exp": expires
     }
 
@@ -39,12 +50,10 @@ def create_access_token(student_id: int) -> str:
 
 def decode_access_token(token: str):
     try:
-        payload = jwt.decode(
+        return jwt.decode(
             token,
             SECRET_KEY,
             algorithms=[ALGORITHM]
         )
-        return payload
-    except jwt.InvalidTokenError as error:
-        print("JWT ERROR:", error)
+    except jwt.InvalidTokenError:
         return None

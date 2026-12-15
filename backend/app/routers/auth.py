@@ -1,14 +1,16 @@
 
+import os
+import hmac
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, Form, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from pwdlib import PasswordHash
-from fastapi import Form
+
 from ..database import get_db_connection
 from ..schemas import (
     StudentRegister,
-    StudentLogin,
+    AdminRegister,
     StudentResponse,
     TokenResponse
 )
@@ -19,10 +21,23 @@ from ..security import (
     decode_access_token
 )
 
+load_dotenv()
+
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
+
+def create_user_response(user: dict):
+    return {
+        "id": user["id"],
+        "name": user["name"],
+        "email": user["email"],
+        "xp": user["xp"],
+        "level": user["level"],
+        "streak": user["streak"],
+        "role": user["role"]
+    }
 
 
 def get_current_student(token: str = Depends(oauth2_scheme)):
@@ -30,47 +45,70 @@ def get_current_student(token: str = Depends(oauth2_scheme)):
 
     if not payload or not payload.get("sub"):
         raise HTTPException(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token"
         )
 
     try:
-        student_id = int(payload["sub"])
+        user_id = int(payload["sub"])
     except (ValueError, TypeError):
         raise HTTPException(
-            status_code=401,
-            detail="Invalid student ID in token"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid user ID in token"
         )
 
     connection = get_db_connection()
 
     try:
-        student = connection.execute(
+        user = connection.execute(
             "SELECT * FROM students WHERE id = ?",
-            (student_id,)
+            (user_id,)
         ).fetchone()
 
-        if student is None:
+        if user is None:
             raise HTTPException(
-                status_code=401,
-                detail="Student not found"
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Account not found"
             )
 
-        return dict(student)
+        user = dict(user)
+
+        if payload.get("role") != user["role"]:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Account role changed. Please log in again."
+            )
+
+        return user
 
     finally:
         connection.close()
 
 
-@router.post("/register", response_model=TokenResponse, status_code=201)
+def get_current_admin(user: dict = Depends(get_current_student)):
+    if user["role"] != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+
+    return user
+
+
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED
+)
 def register_student(data: StudentRegister):
     connection = get_db_connection()
 
     try:
         cursor = connection.execute(
             """
-            INSERT INTO students (name, email, password_hash)
-            VALUES (?, ?, ?)
+            INSERT INTO students
+            (name, email, password_hash, role)
+            VALUES (?, ?, ?, 'student')
             """,
             (
                 data.name.strip(),
@@ -80,40 +118,95 @@ def register_student(data: StudentRegister):
         )
 
         connection.commit()
-        student_id = cursor.lastrowid
 
-        student = connection.execute(
+        user = connection.execute(
             "SELECT * FROM students WHERE id = ?",
-            (student_id,)
+            (cursor.lastrowid,)
         ).fetchone()
 
-        student = dict(student)
-
-        token = create_access_token(student_id)
+        user = dict(user)
 
         return {
-            "access_token": token,
+            "access_token": create_access_token(
+                user["id"], user["role"]
+            ),
             "token_type": "bearer",
-            "student": {
-                "id": student["id"],
-                "name": student["name"],
-                "email": student["email"],
-                "xp": student["xp"],
-                "level": student["level"],
-                "streak": student["streak"]
-            }
+            "student": create_user_response(user)
         }
 
     except sqlite3.IntegrityError:
         connection.rollback()
         raise HTTPException(
-            status_code=409,
+            status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists"
         )
 
     finally:
         connection.close()
 
+
+@router.post(
+    "/admin/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def register_admin(data: AdminRegister):
+    setup_key = os.getenv("ADMIN_SETUP_KEY")
+
+    if not setup_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin registration is not configured"
+        )
+
+    if not hmac.compare_digest(data.setup_key, setup_key):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid admin registration key"
+        )
+
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.execute(
+            """
+            INSERT INTO students
+            (name, email, password_hash, role)
+            VALUES (?, ?, ?, 'admin')
+            """,
+            (
+                data.name.strip(),
+                str(data.email).lower(),
+                hash_password(data.password)
+            )
+        )
+
+        connection.commit()
+
+        user = connection.execute(
+            "SELECT * FROM students WHERE id = ?",
+            (cursor.lastrowid,)
+        ).fetchone()
+
+        user = dict(user)
+
+        return {
+            "access_token": create_access_token(
+                user["id"], user["role"]
+            ),
+            "token_type": "bearer",
+            "student": create_user_response(user)
+        }
+
+    except sqlite3.IntegrityError:
+        connection.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists"
+        )
+
+    finally:
+        connection.close()
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -124,52 +217,37 @@ def login_student(
     connection = get_db_connection()
 
     try:
-        student = connection.execute(
+        user = connection.execute(
             "SELECT * FROM students WHERE email = ?",
-            (username.lower(),)
+            (username.strip().lower(),)
         ).fetchone()
 
         if (
-            student is None
-            or not student["password_hash"]
+            user is None
+            or not user["password_hash"]
             or not verify_password(
-                password,
-                student["password_hash"]
+                password, user["password_hash"]
             )
         ):
             raise HTTPException(
-                status_code=401,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Incorrect email or password"
             )
 
-        student = dict(student)
-        token = create_access_token(student["id"])
+        user = dict(user)
 
         return {
-            "access_token": token,
+            "access_token": create_access_token(
+                user["id"], user["role"]
+            ),
             "token_type": "bearer",
-            "student": {
-                "id": student["id"],
-                "name": student["name"],
-                "email": student["email"],
-                "xp": student["xp"],
-                "level": student["level"],
-                "streak": student["streak"]
-            }
+            "student": create_user_response(user)
         }
 
     finally:
         connection.close()
 
 
-
 @router.get("/me", response_model=StudentResponse)
-def get_my_profile(student: dict = Depends(get_current_student)):
-    return {
-        "id": student["id"],
-        "name": student["name"],
-        "email": student["email"],
-        "xp": student["xp"],
-        "level": student["level"],
-        "streak": student["streak"]
-    }
+def get_my_profile(user: dict = Depends(get_current_student)):
+    return create_user_response(user)

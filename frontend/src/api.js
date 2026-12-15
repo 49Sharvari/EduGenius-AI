@@ -79,6 +79,25 @@ export async function getMyProfile() {
   return apiRequest("/auth/me");
 }
 
+// Send a message to EduGenius AI Tutor.
+export async function sendAiTutorMessage(
+  provider,
+  message,
+  history = []
+) {
+  return apiRequest("/ai-tutor/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      provider,
+      message,
+      history,
+    }),
+  });
+}
+
 // Get Physics Quest history.
 export async function getPhysicsQuestHistory() {
   return apiRequest("/physics-quest/history");

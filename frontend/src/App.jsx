@@ -1,18 +1,22 @@
 
 import { useState, useEffect } from "react";
+
 import Auth from "./Auth";
 import PhysicsQuest from "./PhysicsQuest";
-import "./App.css";
+import AdminDashboard from "./AdminDashboard";
+import AITutor from "./AITutor";
 
 import {
   getMyProfile,
   getPhysicsQuestHistory,
   getToken,
+  logoutStudent,
 } from "./api";
+
+import "./App.css";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Dashboard");
-
   const [student, setStudent] = useState(null);
   const [completedGames, setCompletedGames] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -28,64 +32,52 @@ function App() {
     { name: "My Progress", icon: "◈" },
   ];
 
-  // Load student profile and Physics Quest history
+  // Load authenticated user information.
   useEffect(() => {
     let isMounted = true;
 
     async function loadDashboard() {
-      setLoading(true);
-      setError("");
+      const token = getToken();
 
-      if (!getToken()) {
+      if (!token) {
         if (isMounted) {
           setStudent(null);
           setCompletedGames(0);
-          setError(
-            "Please log in to view your student dashboard."
-          );
           setLoading(false);
         }
         return;
       }
 
       try {
-        const results = await Promise.allSettled([
-          getMyProfile(),
-          getPhysicsQuestHistory(),
-        ]);
+        const profile = await getMyProfile();
 
         if (!isMounted) return;
 
-        const profileResult = results[0];
-        const historyResult = results[1];
+        setStudent(profile);
 
-        if (profileResult.status === "fulfilled") {
-          setStudent(profileResult.value);
-        } else {
-          throw profileResult.reason;
+        // Redirect administrators to their dashboard.
+        if (profile.role === "admin") {
+          setActiveTab("Admin");
+          setLoading(false);
+          return;
         }
 
-        if (historyResult.status === "fulfilled") {
-          const history = historyResult.value.history || [];
+        // Load student game history.
+        const history = await getPhysicsQuestHistory();
 
-          const completed = history.filter(
-            (game) => game.status === "completed"
-          ).length;
+        if (!isMounted) return;
 
-          setCompletedGames(completed);
-        } else {
-          console.error(
-            "Could not load Physics Quest history:",
-            historyResult.reason
-          );
-          setCompletedGames(0);
-        }
+        const completed = (history.history || []).filter(
+          (game) => game.status === "completed"
+        ).length;
+
+        setCompletedGames(completed);
+        setError("");
       } catch (err) {
         if (isMounted) {
-          setError(
-            err.message || "Unable to load student information."
-          );
+          setError(err.message || "Unable to load account information.");
           setStudent(null);
+          setCompletedGames(0);
         }
       } finally {
         if (isMounted) {
@@ -101,6 +93,29 @@ function App() {
     };
   }, [refreshKey]);
 
+  // Logout.
+  function handleLogout() {
+    logoutStudent();
+    setStudent(null);
+    setCompletedGames(0);
+    setError("");
+    setActiveTab("Auth");
+  }
+
+  // Handle successful login or registration.
+  function handleAuthSuccess(userData) {
+    setStudent(userData);
+    setError("");
+
+    if (userData.role === "admin") {
+      setActiveTab("Admin");
+    } else {
+      setActiveTab("Dashboard");
+    }
+
+    setRefreshKey((previous) => previous + 1);
+  }
+
   const studentName = student?.name || "Guest Student";
 
   const initials = studentName
@@ -111,35 +126,88 @@ function App() {
     .slice(0, 2)
     .toUpperCase();
 
-  // Show Login and Registration page
- if (activeTab === "Auth") {
-  return (
-    <Auth
-      onAuthSuccess={(studentData) => {
-        setStudent(studentData);
-        setError("");
-        setActiveTab("Dashboard");
-        setRefreshKey((previous) => previous + 1);
-      }}
-      onBack={() => setActiveTab("Dashboard")}
-    />
-  );
-}
+  // Authentication page.
+  if (activeTab === "Auth") {
+    return (
+      <Auth
+        onAuthSuccess={handleAuthSuccess}
+        onBack={() => setActiveTab("Dashboard")}
+      />
+    );
+  }
 
-if (activeTab === "Physics Quest") {
-  return (
-    <PhysicsQuest
-      onBack={() => setActiveTab("Dashboard")}
-      onGameComplete={() => {
-        setRefreshKey((previous) => previous + 1);
-      }}
-    />
-  );
-}
+  // Administrator dashboard.
+  if (activeTab === "Admin") {
+    if (!student || student.role !== "admin") {
+      return (
+        <div className="app">
+          <main className="main-content">
+            <section className="section">
+              <h2>Administrator access required</h2>
+              <button
+                className="primary-button"
+                onClick={() => setActiveTab("Auth")}
+              >
+                Login
+              </button>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    return (
+      <AdminDashboard
+        admin={student}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // Physics Quest page.
+  if (activeTab === "Physics Quest") {
+    return (
+      <PhysicsQuest
+        onBack={() => setActiveTab("Dashboard")}
+        onGameComplete={() => {
+          setRefreshKey((previous) => previous + 1);
+        }}
+      />
+    );
+  }
+
+  // AI Tutor page.
+  if (activeTab === "AI Tutor") {
+    if (!student || student.role !== "student") {
+      return (
+        <div className="app">
+          <main className="main-content">
+            <section className="section">
+              <h2>Student login required</h2>
+              <p>Please log in to use EduGenius AI Tutor.</p>
+              <button
+                className="primary-button"
+                onClick={() => setActiveTab("Auth")}
+              >
+                Login
+              </button>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    return (
+      <AITutor
+        onBack={() => setActiveTab("Dashboard")}
+      />
+    );
+  }
+
   return (
     <div className="app">
 
-      {/* Sidebar */}
+      {/* Student Sidebar */}
       <aside className="sidebar">
 
         <div className="brand">
@@ -177,9 +245,17 @@ if (activeTab === "Physics Quest") {
           </div>
         </div>
 
+        <button
+          className="menu-item"
+          onClick={handleLogout}
+        >
+          <span className="menu-icon">↪</span>
+          <span>Logout</span>
+        </button>
+
       </aside>
 
-      {/* Main Content */}
+      {/* Student Main Content */}
       <main className="main-content">
 
         <header className="topbar">
@@ -203,6 +279,12 @@ if (activeTab === "Physics Quest") {
           </div>
 
         </header>
+
+        {loading && (
+          <p className="dashboard-message">
+            Loading your student information...
+          </p>
+        )}
 
         {activeTab === "Dashboard" ? (
           <>
@@ -239,15 +321,8 @@ if (activeTab === "Physics Quest") {
 
             </section>
 
-            {/* Loading Message */}
-            {loading && (
-              <p className="dashboard-message">
-                Loading your student information...
-              </p>
-            )}
-
             {/* Login Notice */}
-            {error && (
+            {!student && !loading && (
               <div className="login-notice">
 
                 <div className="login-notice-icon">
@@ -273,46 +348,36 @@ if (activeTab === "Physics Quest") {
               </div>
             )}
 
+            {error && (
+              <p className="dashboard-message">
+                {error}
+              </p>
+            )}
+
             {/* Statistics */}
             <section className="stats-grid">
 
               <div className="stat-card">
                 <span>⭐ Total XP</span>
-
-                <h2>
-                  {loading || !student ? "--" : student.xp}
-                </h2>
-
+                <h2>{loading || !student ? "--" : student.xp}</h2>
                 <p>Total experience points earned</p>
               </div>
 
               <div className="stat-card">
                 <span>🏆 Current Level</span>
-
-                <h2>
-                  {loading || !student ? "--" : student.level}
-                </h2>
-
+                <h2>{loading || !student ? "--" : student.level}</h2>
                 <p>Your current learning level</p>
               </div>
 
               <div className="stat-card">
                 <span>🔥 Learning Streak</span>
-
-                <h2>
-                  {loading || !student ? "--" : student.streak}
-                </h2>
-
+                <h2>{loading || !student ? "--" : student.streak}</h2>
                 <p>Your daily learning activity</p>
               </div>
 
               <div className="stat-card">
                 <span>🎯 Completed Games</span>
-
-                <h2>
-                  {loading || !student ? "--" : completedGames}
-                </h2>
-
+                <h2>{loading || !student ? "--" : completedGames}</h2>
                 <p>Completed Physics Quest games</p>
               </div>
 
@@ -323,7 +388,6 @@ if (activeTab === "Physics Quest") {
 
               <div className="section-heading">
                 <h2>Explore Your Learning Space</h2>
-
                 <p>
                   Choose an activity to continue learning.
                 </p>
@@ -332,7 +396,6 @@ if (activeTab === "Physics Quest") {
               <div className="feature-grid">
 
                 <div className="feature-card">
-
                   <div className="feature-icon purple">
                     ⚡
                   </div>
@@ -349,11 +412,9 @@ if (activeTab === "Physics Quest") {
                   >
                     Play Quest →
                   </button>
-
                 </div>
 
                 <div className="feature-card">
-
                   <div className="feature-icon blue">
                     🔬
                   </div>
@@ -370,11 +431,9 @@ if (activeTab === "Physics Quest") {
                   >
                     Open Lab →
                   </button>
-
                 </div>
 
                 <div className="feature-card">
-
                   <div className="feature-icon orange">
                     🤖
                   </div>
@@ -391,7 +450,6 @@ if (activeTab === "Physics Quest") {
                   >
                     Meet Tutor →
                   </button>
-
                 </div>
 
               </div>
@@ -400,7 +458,7 @@ if (activeTab === "Physics Quest") {
           </>
         ) : (
 
-          /* Other Sections */
+          /* Other Student Sections */
           <section className="section page-placeholder">
 
             <h2>{activeTab}</h2>

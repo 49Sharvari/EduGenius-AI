@@ -11,7 +11,7 @@ from fastapi import (
 )
 
 from ..database import get_db_connection
-from .auth import get_current_student
+from .auth import get_current_student, get_current_admin
 from ..services.gamification import (
     update_streak,
     check_and_award_badges
@@ -24,11 +24,50 @@ router = APIRouter(
 )
 
 
+# ==========================================
+# REQUEST MODELS
+# ==========================================
+
 class AnswerSubmission(BaseModel):
     session_id: int
     question_id: int
-    selected_answer: str = Field(min_length=1, max_length=200)
+    selected_answer: str = Field(
+        min_length=1,
+        max_length=200
+    )
 
+
+class GameQuestionCreate(BaseModel):
+    question_text: str = Field(
+        min_length=5,
+        max_length=1000
+    )
+    options: list[str] = Field(
+        min_length=2,
+        max_length=4
+    )
+    correct_answer: str = Field(
+        min_length=1,
+        max_length=200
+    )
+    explanation: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+    difficulty: str = Field(
+        pattern="^(easy|medium|hard)$"
+    )
+    points: int = Field(
+        default=10,
+        ge=1,
+        le=100
+    )
+    is_active: bool = True
+
+
+# ==========================================
+# STUDENT: START PHYSICS QUEST
+# ==========================================
 
 @router.post("/start")
 def start_game(
@@ -36,7 +75,11 @@ def start_game(
         default="easy",
         pattern="^(easy|medium|hard)$"
     ),
-    limit: int = Query(default=5, ge=1, le=5),
+    limit: int = Query(
+        default=5,
+        ge=1,
+        le=5
+    ),
     student: dict = Depends(get_current_student)
 ):
     connection = get_db_connection()
@@ -44,7 +87,12 @@ def start_game(
     try:
         questions = connection.execute(
             """
-            SELECT id, question_text, options, difficulty, points
+            SELECT
+                id,
+                question_text,
+                options,
+                difficulty,
+                points
             FROM game_questions
             WHERE difficulty = ?
             AND is_active = 1
@@ -81,7 +129,6 @@ def start_game(
 
         session_id = cursor.lastrowid
 
-        # Save exactly which questions belong to this session.
         for question in selected:
             connection.execute(
                 """
@@ -115,6 +162,10 @@ def start_game(
         connection.close()
 
 
+# ==========================================
+# STUDENT: SUBMIT GAME ANSWER
+# ==========================================
+
 @router.post("/answer")
 def submit_game_answer(
     data: AnswerSubmission,
@@ -123,7 +174,6 @@ def submit_game_answer(
     connection = get_db_connection()
 
     try:
-        # Verify that the session belongs to this student.
         session = connection.execute(
             """
             SELECT *
@@ -145,7 +195,6 @@ def submit_game_answer(
                 detail="This game session is already completed"
             )
 
-        # Verify that the question was assigned to this session.
         assigned = connection.execute(
             """
             SELECT id
@@ -161,7 +210,6 @@ def submit_game_answer(
                 detail="This question does not belong to your game session"
             )
 
-        # Prevent duplicate answers.
         previous = connection.execute(
             """
             SELECT id
@@ -220,7 +268,6 @@ def submit_game_answer(
             )
         )
 
-        # Calculate progress after this answer.
         answered_count = connection.execute(
             """
             SELECT COUNT(*) AS total
@@ -255,7 +302,6 @@ def submit_game_answer(
             )
         )
 
-        # Award XP to the student.
         connection.execute(
             """
             UPDATE students
@@ -270,7 +316,6 @@ def submit_game_answer(
             )
         )
 
-        # Record the game activity.
         connection.execute(
             """
             INSERT INTO activities (
@@ -288,7 +333,6 @@ def submit_game_answer(
             )
         )
 
-        # Update the existing streak and badge system.
         new_streak = update_streak(
             connection,
             student["id"]
@@ -299,11 +343,14 @@ def submit_game_answer(
             student["id"]
         )
 
-        # Fetch updated game results.
         updated_session = connection.execute(
             """
-            SELECT score, correct_answers, xp_earned,
-                   total_questions, status
+            SELECT
+                score,
+                correct_answers,
+                xp_earned,
+                total_questions,
+                status
             FROM game_sessions
             WHERE id = ?
             """,
@@ -348,6 +395,9 @@ def submit_game_answer(
         connection.close()
 
 
+# ==========================================
+# STUDENT: GAME HISTORY
+# ==========================================
 
 @router.get("/history")
 def get_game_history(
@@ -422,6 +472,341 @@ def get_game_history(
         return {
             "total_games": len(history),
             "history": history
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: VALIDATE QUESTION
+# ==========================================
+
+def validate_game_question(data):
+    options = [option.strip() for option in data.options]
+
+    if any(not option for option in options):
+        raise HTTPException(
+            status_code=400,
+            detail="Options cannot be empty"
+        )
+
+    if len(set(option.casefold() for option in options)) != len(options):
+        raise HTTPException(
+            status_code=400,
+            detail="Options must be unique"
+        )
+
+    correct_answer = data.correct_answer.strip()
+
+    matching_option = next(
+        (
+            option for option in options
+            if option.casefold() == correct_answer.casefold()
+        ),
+        None
+    )
+
+    if matching_option is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Correct answer must match one of the options"
+        )
+
+    return options, matching_option
+
+
+# ==========================================
+# ADMIN: GET ALL QUESTIONS
+# ==========================================
+
+@router.get("/admin/questions")
+def get_admin_game_questions(
+    search: str = Query(default="", max_length=100),
+    difficulty: str = Query(
+        default="all",
+        pattern="^(all|easy|medium|hard)$"
+    ),
+    active_only: bool = False,
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        conditions = ["question_text LIKE ?"]
+        params = [f"%{search.strip()}%"]
+
+        if difficulty != "all":
+            conditions.append("difficulty = ?")
+            params.append(difficulty)
+
+        if active_only:
+            conditions.append("is_active = 1")
+
+        where_clause = " AND ".join(conditions)
+
+        total = connection.execute(
+            f"""
+            SELECT COUNT(*)
+            FROM game_questions
+            WHERE {where_clause}
+            """,
+            params
+        ).fetchone()[0]
+
+        rows = connection.execute(
+            f"""
+            SELECT *
+            FROM game_questions
+            WHERE {where_clause}
+            ORDER BY id DESC
+            LIMIT ? OFFSET ?
+            """,
+            (*params, limit, offset)
+        ).fetchall()
+
+        questions = []
+
+        for row in rows:
+            question = dict(row)
+            question["options"] = json.loads(question["options"])
+            question["is_active"] = bool(question["is_active"])
+            questions.append(question)
+
+        return {
+            "total": total,
+            "questions": questions
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: CREATE QUESTION
+# ==========================================
+
+@router.post("/admin/questions", status_code=201)
+def create_admin_game_question(
+    data: GameQuestionCreate,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        options, correct_answer = validate_game_question(data)
+
+        cursor = connection.execute(
+            """
+            INSERT INTO game_questions (
+                question_text,
+                options,
+                correct_answer,
+                explanation,
+                difficulty,
+                points,
+                is_active
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                data.question_text.strip(),
+                json.dumps(options),
+                correct_answer,
+                data.explanation.strip(),
+                data.difficulty,
+                data.points,
+                int(data.is_active)
+            )
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Physics Quest question created successfully",
+            "question_id": cursor.lastrowid
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: UPDATE QUESTION
+# ==========================================
+
+@router.put("/admin/questions/{question_id}")
+def update_admin_game_question(
+    question_id: int,
+    data: GameQuestionCreate,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        existing = connection.execute(
+            "SELECT id FROM game_questions WHERE id = ?",
+            (question_id,)
+        ).fetchone()
+
+        if existing is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Physics Quest question not found"
+            )
+
+        options, correct_answer = validate_game_question(data)
+
+        connection.execute(
+            """
+            UPDATE game_questions
+            SET question_text = ?,
+                options = ?,
+                correct_answer = ?,
+                explanation = ?,
+                difficulty = ?,
+                points = ?,
+                is_active = ?
+            WHERE id = ?
+            """,
+            (
+                data.question_text.strip(),
+                json.dumps(options),
+                correct_answer,
+                data.explanation.strip(),
+                data.difficulty,
+                data.points,
+                int(data.is_active),
+                question_id
+            )
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Physics Quest question updated successfully",
+            "question_id": question_id
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: DEACTIVATE QUESTION
+# ==========================================
+
+@router.delete("/admin/questions/{question_id}")
+def delete_admin_game_question(
+    question_id: int,
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        existing = connection.execute(
+            """
+            SELECT id
+            FROM game_questions
+            WHERE id = ?
+            """,
+            (question_id,)
+        ).fetchone()
+
+        if existing is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Physics Quest question not found"
+            )
+
+        connection.execute(
+            """
+            UPDATE game_questions
+            SET is_active = 0
+            WHERE id = ?
+            """,
+            (question_id,)
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Physics Quest question deactivated successfully",
+            "question_id": question_id
+        }
+
+    finally:
+        connection.close()
+
+
+# ==========================================
+# ADMIN: VIEW GAME SESSIONS
+# ==========================================
+
+@router.get("/admin/sessions")
+def get_admin_game_sessions(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    status: str = Query(
+        default="all",
+        pattern="^(all|active|completed)$"
+    ),
+    admin: dict = Depends(get_current_admin)
+):
+    connection = get_db_connection()
+
+    try:
+        conditions = []
+        params = []
+
+        if status != "all":
+            conditions.append("gs.status = ?")
+            params.append(status)
+
+        where_clause = (
+            "WHERE " + " AND ".join(conditions)
+            if conditions else ""
+        )
+
+        total = connection.execute(
+            f"""
+            SELECT COUNT(*)
+            FROM game_sessions gs
+            {where_clause}
+            """,
+            params
+        ).fetchone()[0]
+
+        rows = connection.execute(
+            f"""
+            SELECT
+                gs.id AS session_id,
+                gs.student_id,
+                s.name AS student_name,
+                s.email AS student_email,
+                gs.difficulty,
+                gs.total_questions,
+                gs.correct_answers,
+                gs.score,
+                gs.xp_earned,
+                gs.status,
+                gs.started_at,
+                gs.completed_at
+            FROM game_sessions gs
+            JOIN students s
+                ON s.id = gs.student_id
+            {where_clause}
+            ORDER BY gs.id DESC
+            LIMIT ? OFFSET ?
+            """,
+            (*params, limit, offset)
+        ).fetchall()
+
+        return {
+            "total": total,
+            "sessions": [dict(row) for row in rows]
         }
 
     finally:

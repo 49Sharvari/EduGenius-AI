@@ -12,9 +12,10 @@ from .routers import (
     quizzes,
     recommendations,
     gamification,
-    physics_quest
+    physics_quest,
+    admin,
+    ai_tutor
 )
-
 
 
 @asynccontextmanager
@@ -30,6 +31,7 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -37,12 +39,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
 app.include_router(auth.router)
 app.include_router(subjects.router)
 app.include_router(quizzes.router)
 app.include_router(recommendations.router)
 app.include_router(gamification.router)
 app.include_router(physics_quest.router)
+app.include_router(admin.router)
+app.include_router(ai_tutor.router)
+
 
 @app.get("/")
 def home():
@@ -55,4 +62,3 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
-

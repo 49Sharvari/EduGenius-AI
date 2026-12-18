@@ -1,0 +1,436 @@
+
+.newton-lab {
+  width: 100%;
+  padding: 18px 22px 30px;
+  box-sizing: border-box;
+  color: #eaf3ff;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.newton-heading {
+  margin-bottom: 18px;
+}
+
+.newton-eyebrow,
+.newton-concept-label {
+  color: #42d8ed;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.newton-heading h1 {
+  margin: 7px 0;
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -1.2px;
+  color: #f2f7ff;
+}
+
+.newton-heading h1 span {
+  color: #42d8ed;
+}
+
+.newton-heading > p {
+  color: #91a7c5;
+  margin: 0;
+  font-size: 13px;
+}
+
+.newton-law-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.newton-law-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 47px;
+  border: 1px solid rgba(133, 164, 210, 0.2);
+  border-radius: 10px;
+  background: #111f36;
+  color: #aebed4;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.newton-law-tab:hover {
+  border-color: #3ecde5;
+  color: white;
+}
+
+.newton-law-tab.active {
+  color: #eaffff;
+  border-color: #2dcce5;
+  background: linear-gradient(
+    110deg,
+    rgba(32, 191, 219, 0.2),
+    rgba(111, 91, 228, 0.18)
+  );
+  box-shadow: 0 0 18px rgba(45, 204, 229, 0.1);
+}
+
+.newton-tab-number {
+  color: #42d8ed;
+  font-size: 11px;
+}
+
+.newton-concept-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 18px;
+  margin-bottom: 13px;
+  border: 1px solid rgba(102, 148, 205, 0.2);
+  border-radius: 12px;
+  background: linear-gradient(
+    110deg,
+    rgba(26, 49, 78, 0.9),
+    rgba(30, 30, 70, 0.72)
+  );
+}
+
+.newton-concept-card h2 {
+  font-size: 19px;
+  margin: 4px 0;
+  color: #f4f8ff;
+}
+
+.newton-concept-card p {
+  max-width: 680px;
+  color: #a9bbd4;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.newton-formula {
+  flex-shrink: 0;
+  color: #6ce7f4;
+  border: 1px solid rgba(71, 215, 235, 0.25);
+  background: rgba(7, 19, 37, 0.65);
+  padding: 12px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.newton-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+  gap: 13px;
+  align-items: stretch;
+}
+
+.newton-simulation-panel,
+.newton-controls-panel,
+.newton-results {
+  border: 1px solid rgba(115, 151, 199, 0.2);
+  border-radius: 13px;
+  background: #101d32;
+  min-width: 0;
+}
+
+.newton-simulation-panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.newton-panel-top,
+.newton-results-heading,
+.newton-panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.newton-panel-top {
+  padding: 1px 2px 10px;
+}
+
+.newton-panel-top > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  color: #c5d5eb;
+}
+
+.newton-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #42e5aa;
+  box-shadow: 0 0 9px #42e5aa;
+}
+
+.newton-status {
+  color: #aabbd1;
+  background: rgba(145, 166, 195, 0.1);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.newton-status.is-running {
+  color: #53e5ad;
+  background: rgba(56, 211, 153, 0.12);
+}
+
+.newton-canvas {
+  width: 100%;
+  display: block;
+  aspect-ratio: 900 / 470;
+  height: auto;
+  border-radius: 9px;
+  background: #0b1628;
+}
+
+.newton-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 11px;
+}
+
+.newton-btn {
+  min-height: 35px;
+  border: 1px solid rgba(135, 164, 204, 0.23);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #1a2b45;
+  color: #d7e5f8;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.newton-btn:hover:not(:disabled) {
+  border-color: #43d4e9;
+  transform: translateY(-1px);
+}
+
+.newton-btn.primary {
+  background: linear-gradient(100deg, #087e9c, #5550b8);
+  border-color: transparent;
+  color: white;
+}
+
+.newton-btn.reset {
+  margin-left: auto;
+}
+
+.newton-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.newton-controls-panel {
+  padding: 16px;
+}
+
+.newton-panel-title {
+  margin-bottom: 18px;
+}
+
+.newton-panel-title h3,
+.newton-results-heading h3 {
+  margin: 4px 0 0;
+  color: #edf5ff;
+  font-size: 17px;
+}
+
+.newton-settings-icon {
+  color: #54d8ed;
+  font-size: 21px;
+}
+
+.newton-control {
+  margin-bottom: 17px;
+}
+
+.newton-control-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.newton-control-label label {
+  color: #c0cee1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.newton-control-label strong {
+  color: #5eddec;
+  font-size: 12px;
+}
+
+.newton-control input[type="range"] {
+  width: 100%;
+  height: 5px;
+  margin: 0;
+  accent-color: #39cfe6;
+  cursor: pointer;
+}
+
+.newton-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #758ba9;
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.newton-direction-select {
+  display: block;
+  width: 100%;
+  min-height: 39px;
+  padding: 0 10px;
+  color: #dff7ff;
+  background: #172a45;
+  border: 1px solid rgba(66, 216, 237, 0.35);
+  border-radius: 8px;
+  outline: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.newton-direction-select:focus {
+  border-color: #42d8ed;
+  box-shadow: 0 0 0 2px rgba(66, 216, 237, 0.12);
+}
+
+.newton-direction-select option {
+  color: #eaf3ff;
+  background: #101d32;
+}
+
+.newton-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 11px;
+  border: 1px solid rgba(77, 196, 224, 0.18);
+  border-radius: 9px;
+  background: rgba(35, 137, 166, 0.09);
+}
+
+.newton-hint > span {
+  font-size: 15px;
+}
+
+.newton-hint p {
+  margin: 0;
+  color: #a9c5dd;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.newton-results {
+  margin-top: 13px;
+  padding: 15px 17px;
+}
+
+.newton-results-heading {
+  margin-bottom: 13px;
+}
+
+.newton-units {
+  color: #6f89a9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.newton-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.newton-metric {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(115, 151, 199, 0.14);
+  background: rgba(24, 43, 68, 0.72);
+}
+
+.newton-metric span {
+  display: block;
+  color: #91a7c3;
+  font-size: 10px;
+  margin-bottom: 7px;
+}
+
+.newton-metric strong {
+  color: #61deed;
+  font-size: clamp(15px, 1.8vw, 21px);
+  white-space: nowrap;
+}
+
+.newton-metric small {
+  color: #a9bbd1;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .newton-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .newton-metric-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .newton-lab {
+    padding: 12px 10px 25px;
+  }
+
+  .newton-law-tabs {
+    gap: 5px;
+  }
+
+  .newton-law-tab {
+    gap: 5px;
+    font-size: 11px;
+    min-height: 43px;
+  }
+
+  .newton-concept-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .newton-formula {
+    font-size: 12px;
+  }
+
+  .newton-metric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .newton-btn.reset {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,547 @@
+
+.electric-lab {
+  color: #f5f3ff;
+  width: 100%;
+  padding-bottom: 35px;
+}
+
+.electric-heading {
+  margin: 10px 0 28px;
+}
+
+.electric-heading > p {
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.electric-heading h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  margin: 10px 0;
+}
+
+.electric-heading h1 span {
+  color: #60a5fa;
+}
+
+.electric-heading > div {
+  color: #aaa5bb;
+  font-size: 14px;
+}
+
+.electric-concept-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 23px;
+  margin-bottom: 25px;
+  background: linear-gradient(120deg, #172b4b, #201b36);
+  border: 1px solid #334b7d;
+  border-radius: 15px;
+}
+
+.electric-concept-icon {
+  font-size: 35px;
+}
+
+.electric-concept-card h2 {
+  font-size: 19px;
+  margin: 0 0 9px;
+}
+
+.electric-concept-card p {
+  color: #b9b7c8;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 10px;
+}
+
+.electric-concept-card strong {
+  color: #67e8f9;
+  font-size: 14px;
+}
+
+.electric-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.electric-simulation-panel,
+.electric-controls-panel {
+  background: linear-gradient(145deg, #1c2035, #12111c);
+  border: 1px solid #293b65;
+  border-radius: 16px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.electric-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.electric-panel-heading h2,
+.electric-controls-panel h2 {
+  font-size: 18px;
+  margin: 0 0 7px;
+}
+
+.electric-panel-heading p,
+.electric-controls-description {
+  color: #aaa5bb;
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.electric-status {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #713f122b;
+  color: #fbbf24;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.electric-status.on {
+  color: #86efac;
+  background: #14532d55;
+}
+
+.electric-circuit-canvas {
+  margin: 20px 0 12px;
+  padding: 8px;
+  background: radial-gradient(ellipse at center, #202b48, #111827);
+  border: 1px solid #293b65;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.electric-circuit-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.circuit-wire {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.switch-contact {
+  fill: #67e8f9;
+  stroke: #0e7490;
+  stroke-width: 2;
+}
+
+.switch-lever {
+  stroke: #fbbf24;
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: all 0.2s ease;
+}
+
+.battery-short {
+  stroke: #fbbf24;
+  stroke-width: 5;
+}
+
+.battery-long {
+  stroke: #67e8f9;
+  stroke-width: 7;
+}
+
+.battery-sign {
+  fill: #f8fafc;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.circuit-label {
+  fill: #dbeafe;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.circuit-small-label {
+  fill: #94a3b8;
+  font-size: 11px;
+}
+
+/* Moving current particles */
+.current-flow {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 15;
+  filter: drop-shadow(0 0 5px #22d3ee);
+  animation: currentTravel 1.5s linear infinite;
+}
+
+@keyframes currentTravel {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
+/* Bulb visual effects */
+.bulb-glass {
+  stroke: #94a3b8;
+  stroke-width: 3;
+  transition: fill 0.25s ease, opacity 0.25s ease;
+}
+
+.bulb-glass.glowing {
+  stroke: #fde68a;
+  filter: drop-shadow(0 0 8px var(--bulb-color));
+}
+
+.bulb-glow {
+  transition: opacity 0.25s ease, r 0.25s ease;
+  pointer-events: none;
+}
+
+.bulb-outer-glow {
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.bulb-filament {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: all 0.25s ease;
+}
+
+.bulb-filament.glowing {
+  filter: drop-shadow(0 0 5px #fff7ae);
+}
+
+.resistor-line {
+  fill: none;
+  stroke: #c084fc;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.current-label {
+  fill: #67e8f9;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.circuit-footer {
+  fill: #94a3b8;
+  font-size: 12px;
+}
+
+/* Brightness meter */
+.electric-brightness-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  color: #aaa5bb;
+  font-size: 11px;
+}
+
+.brightness-track {
+  flex: 1;
+  height: 8px;
+  background: #303449;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.brightness-fill {
+  height: 100%;
+  border-radius: 20px;
+  box-shadow: 0 0 10px currentColor;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.electric-brightness-indicator strong {
+  color: #67e8f9;
+  min-width: 38px;
+  text-align: right;
+}
+
+.electric-action-buttons {
+  display: flex;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.electric-action-buttons button {
+  flex: 1;
+  padding: 11px 8px;
+  color: white;
+  background: linear-gradient(100deg, #2563eb, #3b82f6);
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.electric-action-buttons button:hover,
+.electric-switch-button:hover {
+  opacity: 0.85;
+}
+
+.electric-action-buttons .electric-pause-button {
+  background: #493b73;
+}
+
+.electric-action-buttons .electric-reset-button {
+  background: #343044;
+}
+
+.electric-action-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.electric-switch-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 11px;
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #202b40;
+  color: #dbeafe;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.electric-switch-button span {
+  color: #fbbf24;
+  font-size: 18px;
+}
+
+.electric-switch-button.switch-active {
+  background: #123b36;
+  border-color: #16a34a;
+}
+
+.electric-controls-description {
+  margin-bottom: 26px;
+}
+
+.electric-control {
+  margin: 23px 0;
+}
+
+.electric-control-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.electric-control-heading label {
+  color: #d8d5e5;
+  font-size: 13px;
+}
+
+.electric-control-heading strong {
+  color: #67e8f9;
+  font-size: 14px;
+}
+
+.electric-control input[type="range"] {
+  width: 100%;
+  accent-color: #60a5fa;
+  cursor: pointer;
+}
+
+.electric-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #77748c;
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.electric-live-readings {
+  padding: 15px;
+  margin-top: 25px;
+  background: #111827;
+  border: 1px solid #293b65;
+  border-radius: 11px;
+}
+
+.electric-live-readings h3 {
+  font-size: 14px;
+  margin: 0 0 13px;
+}
+
+.electric-reading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #293247;
+  font-size: 12px;
+}
+
+.electric-reading:last-child {
+  border-bottom: none;
+}
+
+.electric-reading span {
+  color: #aaa5bb;
+}
+
+.electric-reading strong {
+  color: #e0e7ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.electric-reading.highlight-reading strong {
+  color: #67e8f9;
+  font-size: 16px;
+}
+
+.electric-formula-card {
+  margin-top: 17px;
+  padding: 16px;
+  text-align: center;
+  background: #1c2943;
+  border: 1px solid #35517d;
+  border-radius: 11px;
+}
+
+.electric-formula-card h3 {
+  font-size: 13px;
+  color: #93c5fd;
+  margin: 0 0 10px;
+}
+
+.electric-formula {
+  font-size: 26px;
+  font-weight: 800;
+  color: #67e8f9;
+  letter-spacing: 1px;
+}
+
+.electric-formula-card p {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin: 10px 0 0;
+}
+
+.electric-observation {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding: 20px;
+  margin-top: 22px;
+  background: #172b4b;
+  border: 1px solid #334b7d;
+  border-radius: 13px;
+}
+
+.electric-observation-icon {
+  font-size: 26px;
+}
+
+.electric-observation h3 {
+  font-size: 15px;
+  margin: 0 0 7px;
+  color: #93c5fd;
+}
+
+.electric-observation p {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.electric-learning-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.electric-learning-cards article {
+  padding: 19px;
+  background: linear-gradient(145deg, #1c2035, #12111c);
+  border: 1px solid #293b65;
+  border-radius: 13px;
+}
+
+.electric-learning-cards article > span {
+  font-size: 25px;
+}
+
+.electric-learning-cards h3 {
+  font-size: 14px;
+  margin: 12px 0 7px;
+}
+
+.electric-learning-cards p {
+  color: #aaa5bb;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .electric-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .electric-concept-card {
+    padding: 17px;
+    gap: 12px;
+  }
+
+  .electric-simulation-panel,
+  .electric-controls-panel {
+    padding: 15px;
+  }
+
+  .electric-panel-heading {
+    flex-direction: column;
+  }
+
+  .electric-learning-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .electric-action-buttons {
+    flex-wrap: wrap;
+  }
+
+  .electric-action-buttons button {
+    min-width: 28%;
+  }
+}

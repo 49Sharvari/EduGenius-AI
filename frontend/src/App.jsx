@@ -5,6 +5,10 @@ import Auth from "./Auth";
 import PhysicsQuest from "./PhysicsQuest";
 import AdminDashboard from "./AdminDashboard";
 import AITutor from "./AITutor";
+import PhysicsLab from "./PhysicsLab";
+import Games from "./games/Games";
+import ChemistryLab from "./ChemistryLab";
+import XPProgressBar from "./XPProgressBar";
 
 import {
   getMyProfile,
@@ -27,9 +31,9 @@ function App() {
     { name: "Dashboard", icon: "⌂" },
     { name: "My Learning", icon: "▣" },
     { name: "Physics Quest", icon: "⚡" },
-    { name: "Physics Lab", icon: "🔬" },
     { name: "AI Tutor", icon: "✦" },
     { name: "My Progress", icon: "◈" },
+    { name: "Games", icon: "🎮" },
   ];
 
   // Load authenticated user information.
@@ -176,6 +180,20 @@ function App() {
     );
   }
 
+  // Educational Games page.
+if (activeTab === "Games") {
+  return (
+    <Games
+      onOpenPhysics={() => setActiveTab("Physics Lab")}
+      onOpenChemistry={() => setActiveTab("Chemistry Lab")}
+      onBackToDashboard={() => {
+        setActiveTab("Dashboard");
+        setRefreshKey((previous) => previous + 1);
+      }}
+    />
+  );
+}
+
   // AI Tutor page.
   if (activeTab === "AI Tutor") {
     if (!student || student.role !== "student") {
@@ -200,6 +218,24 @@ function App() {
     return (
       <AITutor
         onBack={() => setActiveTab("Dashboard")}
+      />
+    );
+  }
+
+  // Physics Lab page.
+if (activeTab === "Physics Lab") {
+  return (
+    <PhysicsLab
+      onBack={() => setActiveTab("Games")}
+    />
+  );
+}
+
+  // Chemistry Lab page.
+  if (activeTab === "Chemistry Lab") {
+    return (
+      <ChemistryLab
+        onBack={() => setActiveTab("Games")}
       />
     );
   }
@@ -321,6 +357,14 @@ function App() {
 
             </section>
 
+            {/* Minecraft-style player XP bar */}
+            <XPProgressBar
+              xp={student?.xp}
+              level={student?.level}
+              loading={loading}
+              isLoggedIn={Boolean(student)}
+            />
+
             {/* Login Notice */}
             {!student && !loading && (
               <div className="login-notice">
@@ -416,20 +460,20 @@ function App() {
 
                 <div className="feature-card">
                   <div className="feature-icon blue">
-                    🔬
+                    🎮
                   </div>
 
-                  <h3>Physics Lab</h3>
+                  <h3>Games Arena</h3>
 
                   <p>
-                    Explore scientific concepts with
-                    interactive simulations.
+                    Explore Math, Science and Physics challenges,
+                    experiments and interactive simulations.
                   </p>
 
                   <button
-                    onClick={() => setActiveTab("Physics Lab")}
+                    onClick={() => setActiveTab("Games")}
                   >
-                    Open Lab →
+                    Explore Games →
                   </button>
                 </div>
 

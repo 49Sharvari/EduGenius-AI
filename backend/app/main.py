@@ -14,7 +14,8 @@ from .routers import (
     gamification,
     physics_quest,
     admin,
-    ai_tutor
+    ai_tutor,
+    educational_games
 )
 
 
@@ -49,6 +50,7 @@ app.include_router(gamification.router)
 app.include_router(physics_quest.router)
 app.include_router(admin.router)
 app.include_router(ai_tutor.router)
+app.include_router(educational_games.router)
 
 
 @app.get("/")

@@ -140,3 +140,51 @@ export function logoutStudent() {
   removeToken();
   localStorage.removeItem("edugenius_student");
 }
+
+// ==========================================
+// EDUCATIONAL GAMES API
+// ==========================================
+
+// Start Math, Science or Physics Challenge.
+export async function startEducationalGame(
+  gameType,
+  difficulty
+) {
+  return apiRequest("/educational-games/start", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      game_type: gameType,
+      difficulty,
+    }),
+  });
+}
+
+// Submit answers and receive server-calculated score and XP.
+export async function submitEducationalGame(
+  sessionId,
+  answers
+) {
+  return apiRequest("/educational-games/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      session_id: sessionId,
+      answers,
+    }),
+  });
+}
+
+// Get educational game history.
+export async function getEducationalGameHistory() {
+  return apiRequest("/educational-games/history");
+}
+
+// Get the existing EduGenius leaderboard.
+export async function getEducationalGameLeaderboard() {
+  return apiRequest("/gamification/leaderboard");
+}

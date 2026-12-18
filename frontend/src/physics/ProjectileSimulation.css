@@ -1,0 +1,406 @@
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+.projectile-lab {
+  --cyan: #48dcf4;
+  --muted: #91a2c2;
+
+  width: 100%;
+  padding: 28px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 10% 0%, #18274a, transparent 34%),
+    #080d1b;
+  color: #edf4ff;
+  font-family: "DM Sans", sans-serif;
+  box-sizing: border-box;
+}
+
+.projectile-lab * {
+  box-sizing: border-box;
+}
+
+.projectile-heading {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 25px;
+}
+
+.projectile-eyebrow,
+.projectile-label {
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.projectile-heading h1 {
+  margin: 10px 0 8px;
+  font: 700 clamp(28px, 4vw, 43px)/1.12 "Space Grotesk", sans-serif;
+  letter-spacing: -1.5px;
+}
+
+.projectile-heading h1 span {
+  color: var(--cyan);
+}
+
+.projectile-heading p,
+.projectile-concept-card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.projectile-concept-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 23px;
+  margin-bottom: 20px;
+  border: 1px solid #263653;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #22375bcc, #141b33e0);
+}
+
+.projectile-concept-card h2,
+.projectile-controls h2,
+.projectile-section-heading h2,
+.projectile-theory h2 {
+  margin: 7px 0 5px;
+  font: 600 19px "Space Grotesk", sans-serif;
+}
+
+.projectile-formula {
+  padding: 13px 17px;
+  border: 1px solid #8b7cff55;
+  border-radius: 10px;
+  background: #8b7cff19;
+  color: #c6beff;
+  font: 600 19px "Space Grotesk", sans-serif;
+  white-space: nowrap;
+}
+
+.projectile-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(275px, .85fr);
+  gap: 18px;
+}
+
+.projectile-simulation-panel,
+.projectile-controls,
+.projectile-reading-grid article,
+.projectile-theory {
+  border: 1px solid #263653;
+  border-radius: 15px;
+  background: #111a2ef0;
+}
+
+.projectile-simulation-panel {
+  padding: 15px;
+  min-width: 0;
+}
+
+.projectile-panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 2px 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.projectile-panel-top strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #cbd8ef;
+}
+
+.projectile-panel-top i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #44e6b1;
+  box-shadow: 0 0 10px #44e6b1;
+}
+
+.projectile-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f4c97819;
+  color: #f4c978;
+  font-size: 9px;
+}
+
+.projectile-status.running {
+  background: #55e7ba19;
+  color: #55e7ba;
+}
+
+.projectile-game-frame {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #080d20;
+}
+
+.projectile-game-host {
+  width: 100%;
+  aspect-ratio: 900 / 470;
+}
+
+.projectile-game-host canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.projectile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.projectile-actions button {
+  padding: 10px 14px;
+  border: 1px solid #90a8d438;
+  border-radius: 8px;
+  background: #1a2944;
+  color: #dce8ff;
+  cursor: pointer;
+  font: 600 12px "DM Sans", sans-serif;
+}
+
+.projectile-actions button:hover:not(:disabled) {
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+
+.projectile-actions button.primary {
+  background: linear-gradient(100deg, #48dcf4, #67e9c6);
+  color: #061521;
+  border: 0;
+}
+
+.projectile-actions button.reset {
+  margin-left: auto;
+}
+
+.projectile-actions button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.projectile-controls {
+  padding: 19px;
+}
+
+.projectile-controls-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.projectile-controls-title h2 {
+  margin-bottom: 0;
+}
+
+.projectile-controls-title > b {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: #48dcf419;
+  color: var(--cyan);
+  font-size: 24px;
+}
+
+.projectile-control {
+  padding-bottom: 17px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #263653;
+}
+
+.projectile-control-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.projectile-control-heading label {
+  color: #dce7fa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.projectile-control output {
+  color: var(--cyan);
+  font: 600 13px "Space Grotesk", sans-serif;
+}
+
+.projectile-control input {
+  width: 100%;
+  margin: 14px 0 5px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.projectile-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #7185a7;
+  font-size: 10px;
+}
+
+.projectile-control small {
+  display: block;
+  margin-top: 7px;
+  color: #7f91b0;
+  font-size: 10px;
+}
+
+.projectile-tip {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #8b7cff19;
+  color: #9faed0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.projectile-tip b {
+  color: #bcb2ff;
+}
+
+.projectile-readings {
+  margin-top: 23px;
+}
+
+.projectile-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.projectile-section-heading h2 {
+  margin-bottom: 0;
+}
+
+.projectile-section-heading > small {
+  color: #7185a9;
+  font-size: 10px;
+}
+
+.projectile-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.projectile-reading-grid article {
+  padding: 16px;
+}
+
+.projectile-reading-grid article > span {
+  display: block;
+  color: #8fa2c5;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.projectile-reading-grid strong {
+  display: block;
+  margin: 10px 0 5px;
+  color: var(--cyan);
+  font: 700 25px "Space Grotesk", sans-serif;
+}
+
+.projectile-reading-grid strong small {
+  font-size: 12px;
+  color: #9aacca;
+}
+
+.projectile-reading-grid p {
+  margin: 0;
+  color: #7487a9;
+  font-size: 10px;
+}
+
+.projectile-theory {
+  margin-top: 18px;
+  padding: 20px;
+}
+
+.projectile-theory h2 {
+  margin-bottom: 16px;
+}
+
+.projectile-theory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.projectile-theory-grid b {
+  color: #dce8ff;
+  font-size: 12px;
+}
+
+.projectile-theory-grid p {
+  margin: 6px 0 0;
+  color: #8fa1c1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .projectile-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .projectile-reading-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .projectile-lab {
+    padding: 16px;
+  }
+
+  .projectile-concept-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .projectile-formula {
+    font-size: 16px;
+  }
+
+  .projectile-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .projectile-reading-grid,
+  .projectile-theory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projectile-actions button {
+    flex: 1 1 auto;
+  }
+
+  .projectile-actions button.reset {
+    margin-left: 0;
+  }
+}

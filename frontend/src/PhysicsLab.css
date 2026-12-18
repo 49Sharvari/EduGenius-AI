@@ -1,0 +1,138 @@
+
+/* PHYSICS LAB */
+
+.physics-lab-page {
+  min-height: 100vh;
+  padding: 32px;
+  color: #f5f3ff;
+  background:
+    radial-gradient(ellipse at top right, #172554 0%, transparent 42%),
+    #0b0b12;
+}
+
+.physics-back-button {
+  padding: 10px 17px;
+  color: #c4b5fd;
+  background: #211d30;
+  border: 1px solid #49327d;
+  border-radius: 9px;
+  cursor: pointer;
+  margin-bottom: 35px;
+}
+
+.physics-back-button:hover {
+  background: #332452;
+}
+
+.physics-lab-heading {
+  margin-bottom: 38px;
+}
+
+.physics-lab-heading > p {
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.physics-lab-heading h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 12px 0;
+}
+
+.physics-lab-heading h1 span {
+  color: #60a5fa;
+}
+
+.physics-lab-heading > div {
+  color: #aaa5bb;
+  font-size: 15px;
+}
+
+.physics-experiment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.physics-experiment-card {
+  padding: 25px;
+  min-height: 235px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, #1c2035, #12111c);
+  border: 1px solid #293b65;
+  border-radius: 17px;
+  transition: transform 0.25s, border-color 0.25s;
+}
+
+.physics-experiment-card:hover {
+  transform: translateY(-5px);
+  border-color: #60a5fa;
+}
+
+.physics-experiment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.physics-experiment-top > span {
+  font-size: 34px;
+}
+
+.physics-experiment-top small {
+  font-size: 10px;
+  color: #86efac;
+  background: #14532d33;
+  padding: 7px 10px;
+  border-radius: 20px;
+}
+
+.physics-experiment-card h2 {
+  font-size: 20px;
+  margin: 0 0 10px;
+}
+
+.physics-experiment-card p {
+  color: #aaa5bb;
+  font-size: 13px;
+  line-height: 1.7;
+  flex: 1;
+}
+
+.physics-experiment-card button,
+.physics-experiment-workspace button {
+  padding: 12px;
+  color: white;
+  background: linear-gradient(100deg, #2563eb, #3b82f6);
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.physics-experiment-card button:disabled {
+  background: #292638;
+  color: #827c93;
+  cursor: not-allowed;
+}
+
+.physics-experiment-workspace {
+  margin-top: 35px;
+  padding: 28px;
+  background: #171522;
+  border: 1px solid #334b7d;
+  border-radius: 16px;
+}
+
+@media (max-width: 700px) {
+  .physics-lab-page {
+    padding: 20px 14px;
+  }
+
+  .physics-experiment-grid {
+    grid-template-columns: 1fr;
+  }
+}

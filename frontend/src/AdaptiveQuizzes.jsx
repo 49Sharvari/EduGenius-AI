@@ -176,7 +176,7 @@ export default function AdaptiveQuizzes() {
             </button>
           ) : (
             <div className="answer-result">
-              <h3>{result.is_correct ? "Correct! 🎉" : "Not quite!"}</h3>
+              <h3>{result.correct ? "Correct! 🎉" : "Not quite!"}</h3>
               <p>{result.explanation}</p>
               <p>XP earned: {result.xp_earned}</p>
               <button onClick={handleNextQuestion}>

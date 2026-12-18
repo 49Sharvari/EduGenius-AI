@@ -9,6 +9,10 @@ import PhysicsLab from "./PhysicsLab";
 import Games from "./games/Games";
 import ChemistryLab from "./ChemistryLab";
 import XPProgressBar from "./XPProgressBar";
+import MyLearning from "./MyLearning";
+import PersonalizedLearning from "./PersonalizedLearning";
+import AdaptiveQuizzes from "./AdaptiveQuizzes";
+import MyProgress from "./MyProgress";
 
 import {
   getMyProfile,
@@ -30,9 +34,11 @@ function App() {
   const menuItems = [
     { name: "Dashboard", icon: "⌂" },
     { name: "My Learning", icon: "▣" },
+    { name: "Learning Path", icon: "🎯" },
+    { name: "Adaptive Quizzes", icon: "📝" },
     { name: "Physics Quest", icon: "⚡" },
     { name: "AI Tutor", icon: "✦" },
-    { name: "My Progress", icon: "◈" },
+    { name: "My Progress", icon: "📊" },
     { name: "Games", icon: "🎮" },
   ];
 
@@ -500,8 +506,17 @@ if (activeTab === "Physics Lab") {
             </section>
 
           </>
-        ) : (
+               ) : activeTab === "My Learning" ? (
 
+  <MyLearning />
+
+) : activeTab === "Learning Path" ? (
+  <PersonalizedLearning />
+) : activeTab === "Adaptive Quizzes" ? (
+  <AdaptiveQuizzes />
+) : activeTab === "My Progress" ? (
+  <MyProgress />
+) : (
           /* Other Student Sections */
           <section className="section page-placeholder">
 

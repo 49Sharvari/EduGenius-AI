@@ -1,0 +1,155 @@
+
+.personalized-learning {
+  width: 100%;
+  padding: 10px 0;
+  color: #f5f3ff;
+}
+
+.personalized-heading {
+  margin-bottom: 30px;
+}
+
+.personalized-heading > span {
+  color: #a783ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.personalized-heading h1 {
+  font-size: 30px;
+  margin: 12px 0;
+}
+
+.personalized-heading p {
+  color: #aaa6bd;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.path-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.path-card {
+  padding: 24px;
+  background: #191927;
+  border: 1px solid #302b43;
+  border-radius: 16px;
+  transition: 0.2s ease;
+}
+
+.path-card:hover {
+  border-color: #8957f5;
+  transform: translateY(-3px);
+}
+
+.path-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.path-subject {
+  color: #a783ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.path-card h3 {
+  font-size: 19px;
+  margin-top: 8px;
+}
+
+.path-level {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #30264c;
+  color: #c2a9ff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.path-progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa6bd;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.path-progress-info strong {
+  color: #f5f3ff;
+}
+
+.path-progress-track {
+  width: 100%;
+  height: 9px;
+  background: #302b43;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.path-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7952e8, #a783ff);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.path-action {
+  color: #c2a9ff;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 20px;
+}
+
+.path-reason {
+  color: #aaa6bd;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 18px;
+}
+
+.path-card small {
+  color: #89849e;
+  font-size: 12px;
+}
+
+.path-empty {
+  padding: 35px;
+  background: #191927;
+  border: 1px solid #302b43;
+  border-radius: 16px;
+}
+
+.path-empty h3 {
+  margin-bottom: 10px;
+}
+
+.path-empty p {
+  color: #aaa6bd;
+  line-height: 1.6;
+}
+
+.path-error {
+  color: #ff7777;
+  background: #351c29;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .personalized-heading h1 {
+    font-size: 25px;
+  }
+
+  .path-list {
+    grid-template-columns: 1fr;
+  }
+}

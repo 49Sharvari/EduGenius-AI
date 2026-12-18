@@ -1,0 +1,197 @@
+
+.progress-page {
+  width: 100%;
+  color: #f5f3ff;
+  padding-bottom: 30px;
+}
+
+.progress-heading {
+  margin-bottom: 28px;
+}
+
+.progress-eyebrow {
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.progress-heading h1 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.progress-heading p:last-child,
+.progress-section > p {
+  color: #aaa6bd;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.progress-stat-card,
+.progress-section {
+  background: #1b1929;
+  border: 1px solid #302d42;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.progress-stat-card span {
+  font-size: 25px;
+}
+
+.progress-stat-card p {
+  color: #aaa6bd;
+  margin: 12px 0 6px;
+}
+
+.progress-stat-card h2 {
+  font-size: 27px;
+  margin: 0;
+  color: #c4b5fd;
+}
+
+.progress-section {
+  margin-bottom: 24px;
+}
+
+.progress-section > h2 {
+  font-size: 20px;
+  margin: 0 0 20px;
+}
+
+.mastery-grid,
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.mastery-card,
+.badge-card {
+  background: #242136;
+  border: 1px solid #39354d;
+  border-radius: 11px;
+  padding: 16px;
+}
+
+.mastery-card > p,
+.badge-card p {
+  color: #aaa6bd;
+  font-size: 13px;
+}
+
+.mastery-card h3,
+.badge-card h3 {
+  margin: 8px 0 14px;
+  font-size: 16px;
+}
+
+.mastery-track {
+  height: 8px;
+  background: #39354d;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.mastery-fill {
+  height: 100%;
+  background: #9875f5;
+  border-radius: 10px;
+}
+
+.mastery-card > span {
+  color: #c4b5fd;
+  font-size: 12px;
+}
+
+.badge-icon {
+  font-size: 30px;
+}
+
+.badge-card small {
+  color: #a78bfa;
+  font-weight: 600;
+}
+
+.badge-card.locked {
+  opacity: 0.55;
+}
+
+.badge-card.earned {
+  border-color: #8061bd;
+}
+
+.activity-list,
+.leaderboard-list {
+  display: grid;
+  gap: 10px;
+}
+
+.activity-card,
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #242136;
+}
+
+.activity-card h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.activity-card p {
+  color: #aaa6bd;
+  font-size: 12px;
+  margin: 0;
+}
+
+.activity-correct {
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.activity-incorrect {
+  color: #fb7185;
+  font-size: 13px;
+}
+
+.leaderboard-row {
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.current-student {
+  border: 1px solid #9875f5;
+  background: #302447;
+}
+
+.progress-empty {
+  color: #aaa6bd;
+}
+
+.progress-error {
+  color: #fb7185;
+  padding: 20px;
+}
+
+@media (max-width: 600px) {
+  .activity-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .leaderboard-row {
+    justify-content: flex-start;
+  }
+}

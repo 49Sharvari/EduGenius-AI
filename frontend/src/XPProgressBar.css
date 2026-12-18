@@ -1,0 +1,178 @@
+/* Minecraft-inspired XP bar. Kept isolated so it does not disturb App.css. */
+.xp-progress-card {
+  position: relative;
+  margin: 0 0 28px;
+  padding: 20px 22px 18px;
+  overflow: hidden;
+  color: #f4ffe9;
+  background: linear-gradient(135deg, #15251d 0%, #1e3428 54%, #233a2b 100%);
+  border: 2px solid #0d1711;
+  border-radius: 12px;
+  box-shadow: 0 7px 0 rgba(11, 20, 14, 0.14), inset 0 1px 0 rgba(220, 255, 213, 0.12);
+}
+
+.xp-progress-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: repeating-linear-gradient(135deg, transparent 0 9px, rgba(210, 255, 194, 0.15) 9px 10px);
+}
+
+.xp-progress-heading,
+.xp-player-label,
+.xp-bar-meta,
+.xp-bar-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xp-player-label {
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.xp-orb {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  color: #d8ff84;
+  font-size: 23px;
+  background: radial-gradient(circle at 35% 30%, #f2ffc0 0 7%, #a7ed48 24%, #4d9d29 68%, #285c20 100%);
+  border: 2px solid #0c1b0e;
+  box-shadow: 0 0 14px rgba(144, 233, 66, 0.35), inset 0 1px 2px rgba(255,255,255,0.7);
+  border-radius: 50%;
+  text-shadow: 0 1px 2px #234719;
+}
+
+.xp-eyebrow {
+  margin: 0 0 3px;
+  color: #a9d68f;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.xp-progress-heading h2 {
+  margin: 0;
+  color: #f4ffe9;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.xp-level-badge {
+  display: flex;
+  min-width: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px 6px;
+  color: #dbffc5;
+  background: linear-gradient(180deg, #355b37, #1c3825);
+  border: 2px solid #0b1a10;
+  outline: 1px solid rgba(170, 233, 137, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+  font-family: "Courier New", monospace;
+}
+
+.xp-level-caption {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.xp-level-badge strong {
+  margin-top: 1px;
+  color: #f4ff91;
+  font-size: 22px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #203a1c;
+}
+
+.xp-bar-meta {
+  margin: 17px 1px 7px;
+  color: #c0d8b7;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.xp-bar-meta strong {
+  color: #efffdc;
+}
+
+.xp-bar-track {
+  position: relative;
+  z-index: 1;
+  height: 20px;
+  padding: 3px;
+  overflow: hidden;
+  background: #101b14;
+  border: 2px solid #080f0b;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 1px 0 rgba(220,255,205,0.16);
+}
+
+.xp-bar-fill {
+  height: 100%;
+  min-width: 0;
+  background: repeating-linear-gradient(90deg, rgba(21, 88, 19, 0.18) 0 18px, rgba(191, 255, 128, 0.12) 18px 20px), linear-gradient(180deg, #b3fb62 0%, #79db36 45%, #42a51e 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -2px 0 rgba(24,87,14,0.45), 0 0 10px rgba(120, 220, 52, 0.28);
+  transition: width 500ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.xp-bar-footer {
+  margin-top: 9px;
+  color: #b7cdb0;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.xp-next-level {
+  color: #a9d68f;
+  white-space: nowrap;
+}
+
+.xp-next-level span {
+  margin-left: 4px;
+  color: #e4ff9e;
+}
+
+@media (max-width: 600px) {
+  .xp-progress-card {
+    padding: 16px 15px 14px;
+  }
+
+  .xp-progress-heading h2 {
+    font-size: 14px;
+  }
+
+  .xp-orb {
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+    font-size: 20px;
+  }
+
+  .xp-level-badge {
+    min-width: 63px;
+    padding: 6px 8px;
+  }
+
+  .xp-bar-footer {
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 9px;
+  }
+}

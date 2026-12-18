@@ -316,6 +316,11 @@ def submit_game_answer(
             )
         )
 
+        new_streak = update_streak(
+            connection,
+            student["id"]
+        )
+
         connection.execute(
             """
             INSERT INTO activities (
@@ -331,11 +336,6 @@ def submit_game_answer(
                 "Answered a Physics Quest question",
                 xp_earned
             )
-        )
-
-        new_streak = update_streak(
-            connection,
-            student["id"]
         )
 
         new_badges = check_and_award_badges(

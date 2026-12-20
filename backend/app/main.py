@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import initialize_database
+from .seed import seed_database
 
 from .routers import (
     auth,
@@ -22,6 +23,7 @@ from .routers import (
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     initialize_database()
+    seed_database()
     yield
 
 
@@ -43,6 +45,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
 
 app.include_router(auth.router)
 app.include_router(subjects.router)

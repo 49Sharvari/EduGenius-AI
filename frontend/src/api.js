@@ -188,3 +188,67 @@ export async function getEducationalGameHistory() {
 export async function getEducationalGameLeaderboard() {
   return apiRequest("/gamification/leaderboard");
 }
+
+
+// ==========================================
+// RESHMA'S LEARNING MODULES API
+// ==========================================
+
+// Get all available subjects.
+export async function getSubjects() {
+  return apiRequest("/subjects/");
+}
+
+// Get topics belonging to a subject.
+export async function getSubjectTopics(subjectId) {
+  return apiRequest(`/subjects/${subjectId}/topics`);
+}
+
+// Get personalized learning recommendations.
+export async function getLearningRecommendations() {
+  return apiRequest("/learning/recommendations");
+}
+
+// Start an adaptive quiz for a topic.
+export async function startAdaptiveQuiz(topicId, limit = 5) {
+  return apiRequest(`/quizzes/start/${topicId}?limit=${limit}`);
+}
+
+// Submit an adaptive quiz answer.
+export async function submitAdaptiveQuizAnswer(
+  questionId,
+  selectedAnswer,
+  timeTaken = 0
+) {
+  return apiRequest("/quizzes/answer", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      question_id: questionId,
+      selected_answer: selectedAnswer,
+      time_taken: timeTaken,
+    }),
+  });
+}
+
+// Get student's quiz history.
+export async function getQuizHistory() {
+  return apiRequest("/quizzes/history");
+}
+
+
+// RESHMA'S MY PROGRESS API
+
+export async function getGamificationProfile() {
+  return apiRequest("/gamification/profile");
+}
+
+export async function getStudentBadges() {
+  return apiRequest("/gamification/badges");
+}
+
+export async function getLeaderboard() {
+  return apiRequest("/gamification/leaderboard");
+}
